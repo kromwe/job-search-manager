@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.0.0 release candidate
+## 1.0.0 — pending final validation
 - Separate public data directory and explicit résumé selection.
 - Optional US state and neutral qualification review flags.
 - Removed personal résumé and candidate profile; fictional regression fixtures.
@@ -12,3 +12,10 @@
 - Default to public posting APIs; make other provider groups opt-in.
 - Separate optional scraping dependencies; constrain dependency versions and raise PDF parser minimum.
 - Add CI vulnerability, license inventory, source and secret scanning and Dependabot.
+
+### Release preparation
+- Harden XML parsing and parameterize database queries.
+- Explicit GUI validation and fixed macOS executable paths.
+- Update eight dependencies/actions; retain pandas 2.x to avoid a major migration.
+- Document low-severity findings and dependency licensing.
+- Native macOS GUI and live provider testing are not part of final automated validation.
