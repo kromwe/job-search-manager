@@ -161,7 +161,11 @@ def main():
     if a.only_ats:a.sites=['ATS']
     if a.no_linkedin:a.sites=[s for s in a.sites if s!='linkedin']
     if a.resume or a.snapshot or a.rescore:
-        with db() as c: old=c.execute('SELECT id,settings FROM runs '+('WHERE id=?' if a.run else 'ORDER BY started DESC LIMIT 1'),(a.run,) if a.run else ()).fetchone()
+        with db() as c:
+            if a.run:
+                old=c.execute('SELECT id,settings FROM runs WHERE id=?',(a.run,)).fetchone()
+            else:
+                old=c.execute('SELECT id,settings FROM runs ORDER BY started DESC LIMIT 1').fetchone()
         if not old: ap.error('No saved run')
         a.run=old[0]; settings=json.loads(old[1]); selected=a.resume_file; threshold=a.min_score; vars(a).update(settings); a.resume_file=selected or getattr(a,'resume_file',None); a.min_score=threshold if a.rescore else max(80,a.min_score)
         if a.rescore:a.all=True
