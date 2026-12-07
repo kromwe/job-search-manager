@@ -1,0 +1,39 @@
+name: Security and license inventory
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        extras: ['', '-r requirements-optional.txt']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m venv .venv
+      - run: .venv/bin/pip install -r requirements.txt -r requirements-dev.txt ${{ matrix.extras }}
+      - run: .venv/bin/pip check
+      - run: .venv/bin/pip freeze > resolved-dependencies.txt
+      - run: pip install pip-audit pip-licenses bandit
+      - run: pip-licenses --python=.venv/bin/python --format=json > licenses.json
+      - run: pip-audit -r resolved-dependencies.txt
+      - run: bandit -ll -ii search_jobs.py providers.py matching.py tracking.py job_search_gui.py description_format.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: inventory-${{ strategy.job-index }}
+          path: |
+            resolved-dependencies.txt
+            licenses.json
+  secrets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
