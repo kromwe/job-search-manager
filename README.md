@@ -1,36 +1,93 @@
-# Job Search Manager — Public Edition
+# Job Search Manager
 
-Version 1.0.0 release candidate. A local Python desktop application for discovering US remote, permanent full-time IT jobs, matching them against a candidate's PDF résumé and tracking applications. Developed through human-directed, AI-assisted engineering: requirements, implementation, defect identification, testing and iterative releases. No paid AI API is required; matching is deterministic and local.
+**Human-directed AI-assisted engineering | Python automation | Local-first application**
 
-## Getting started
+[![Offline tests](https://github.com/kromwe/job-search-manager/actions/workflows/tests.yml/badge.svg)](https://github.com/kromwe/job-search-manager/actions/workflows/tests.yml)
+[![Security and license inventory](https://github.com/kromwe/job-search-manager/actions/workflows/security.yml/badge.svg)](https://github.com/kromwe/job-search-manager/actions/workflows/security.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-Python 3.10+ with Tkinter (macOS is the original target). In a virtual environment, run `python -m pip install -r requirements.txt`, then `python job_search_gui.py`. Choose your own text-based PDF résumé and optionally enter your US state. Select categories and providers. Start with Quick Search. Keep the GUI running to save application decisions in the browser. Find Jobs runs the selected providers; Resume Search retries unfinished work; Re-match Saved Jobs uses previously collected listings. Reports and SQLite data live under `~/Library/Application Support/JobSearchManagerPublic` by default; override with `JOBSEARCH_DATA`. CLI: `python search_jobs.py --help`; set `JOBSEARCH_STATE` for state eligibility. Employer configuration is local `job_boards.json` (Greenhouse, Lever, Ashby lists of company/slug objects and career_sites mapping). Optional search API keys are environment variables, not required.
+**Release status:** v1.0.0 release candidate. Stable release pending security and licensing review.
+
+A desktop automation platform for discovering US remote, permanent full-time IT jobs, evaluating résumé evidence and tracking applications. Built to reduce repetitive manual searches while keeping candidate data local.
+
+## Highlights
+
+- Concurrent multi-provider discovery with diagnostics and recovery.
+- Normalization, deduplication and SQLite persistence.
+- Local PDF résumé matching with qualification review flags.
+- Interactive HTML reports and persistent application tracking.
+- Automated offline tests, vulnerability auditing, license inventory and secret scanning.
+
+## Engineering approach
+
+The maintainer directed requirements, evaluated implementation choices, identified defects and tested iterative improvements using AI-assisted development. AI helped generate and revise code; the application itself uses deterministic local matching and requires no paid AI API.
+
+| Engineering challenge | Solution |
+|---|---|
+| Slow or interrupted searches | Concurrent workers and persisted state |
+| Duplicate postings | Normalization and deduplication |
+| Irrelevant results | Résumé evidence and configurable thresholds |
+| Repeated applications | Persistent application decisions |
+| Privacy and security | Local processing, loopback tracking and automated scans |
+
+## Quick start
+
+Python 3.10+ with Tkinter; macOS is the original target.
+
+```sh
+git clone https://github.com/kromwe/job-search-manager.git
+cd job-search-manager
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python job_search_gui.py
+```
+
+Choose a text-based PDF résumé, select job categories, optionally enter your US state and start Quick Search. Review the report before applying. Keep the GUI running to persist application decisions.
 
 ## Architecture
 
 ```mermaid
 flowchart TD
- GUI --> Engine
- Engine --> Workers[Concurrent provider subprocesses]
+ GUI[Tkinter GUI] --> Engine[Search engine]
+ Engine --> Workers[Concurrent provider workers]
  Workers --> DB[(SQLite)]
- DB --> Matching[Local PDF evidence matching]
+ PDF[Local résumé PDF] --> Matching[Evidence matching]
+ DB --> Matching
  Matching --> Reports[HTML and CSV]
  Reports --> Tracker[Loopback application tracker]
  Tracker --> DB
 ```
 
-## Limitations
+**Technologies:** Python, Tkinter, SQLite, HTTP APIs, HTML, CSS, JavaScript, GitHub Actions.
 
-IT categories and US remote permanent employment remain the scope, not a universal international search engine. State and mandatory qualifications are heuristic; verify eligibility yourself. Degree and clearance requirements are review flags, not automatic disqualifiers. Provider access, terms, quotas and data completeness vary; use only sources you are authorized to access. No guarantee of comprehensive or current results. Disable providers that prohibit automated access. Native macOS GUI and live provider tests are not part of the offline test suite. No automated applications. Reports contain third-party listing text and should remain private.
+## Documentation
 
-## Tests
+- [User guide](docs/USER_GUIDE.md)
+- [Architecture](docs/ARCHITECTURE.md)
+- [AI-assisted engineering case study](docs/AI_ENGINEERING.md)
+- [Testing and release verification](docs/TESTING.md)
+- [Security and privacy](SECURITY.md)
+- [Provider permissions](PROVIDER_USAGE.md)
+- [Third-party notices](THIRD_PARTY_NOTICES.md)
+- [Changelog](CHANGELOG.md)
 
-Install `requirements-dev.txt` in addition to runtime dependencies. Run `python search_jobs.py --self-test` and `python -m unittest discover -v`. Fixtures generate a fictional PDF in a temporary directory. See SECURITY.md for review scope.
+## Testing
 
-## Employer defaults
+```sh
+python -m pip install -r requirements-dev.txt
+python search_jobs.py --self-test
+python -m unittest discover -v
+```
 
-Starter boards are illustrative technology employers, not endorsements or verified live integrations. Additional employer boards and career URLs can be configured locally. The app is intentionally scoped to IT roles.
+Fixtures use fictional candidate data. Live workflow badges above reflect GitHub results, not a guarantee of security or provider availability.
 
-## Provider permissions and security checks
+## Privacy, scope and limitations
 
-Default searches use the Greenhouse, Lever and Ashby posting APIs only. Additional providers are opt-in; install `requirements-optional.txt` separately for JobSpy. Read [provider usage](PROVIDER_USAGE.md) and [third-party notices](THIRD_PARTY_NOTICES.md). CI generates resolved dependency and license inventories and runs vulnerability, source and secret scans. A resolved inventory is not a reviewed lock file; release requires a successful audit and review. No live dependency audit has passed yet.
+Default sources are Greenhouse, Lever and Ashby posting APIs. Additional providers are opt-in; JobSpy requires requirements-optional.txt. Use only sources you are authorized to access. Search terms are sent to selected providers; résumé processing is local. Reports and SQLite data are stored locally under ~/Library/Application Support/JobSearchManagerPublic by default (override with JOBSEARCH_DATA). Keep them private.
+
+Matching and eligibility are heuristic. Verify each posting independently. Native macOS GUI and live provider tests are outside the offline suite. No automated applications, international coverage guarantee or independent security certification. See the linked documentation for details.
+
+## License
+
+MIT for original project code; third-party components and provider content remain subject to their own terms.
