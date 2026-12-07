@@ -29,14 +29,15 @@ class App:
         w=tk.Toplevel(self.root);w.title('Advanced search options');f=ttk.Frame(w,padding=15);f.pack(fill='both',expand=True)
         for i,(s,v) in enumerate(self.sites.items()):ttk.Checkbutton(f,text=s,variable=v).grid(row=i//2,column=i%2,sticky='w')
         for i,(label,v) in enumerate([('Results per query',self.results),('Minimum annual salary',self.salary),('Minimum match score',self.score)],6):ttk.Label(f,text=label).grid(row=i,column=0,sticky='w');ttk.Entry(f,textvariable=v,width=12).grid(row=i,column=1)
-        ttk.Label(f,text='Local résumé matching is always enabled').grid(row=10,column=0,sticky='w');ttk.Checkbutton(f,text='Automatically open final report',variable=self.auto).grid(row=11,column=0,sticky='w');ttk.Button(f,text='Done',command=w.destroy).grid(row=12,column=0,pady=10);ttk.Button(f,text='Open data folder',command=lambda:subprocess.Popen(['open',str(engine.DATA)])).grid(row=12,column=1)
+        ttk.Label(f,text='Local résumé matching is always enabled').grid(row=10,column=0,sticky='w');ttk.Checkbutton(f,text='Automatically open final report',variable=self.auto).grid(row=11,column=0,sticky='w');ttk.Button(f,text='Done',command=w.destroy).grid(row=12,column=0,pady=10);ttk.Button(f,text='Open data folder',command=lambda:subprocess.Popen(['/usr/bin/open',str(engine.DATA)])).grid(row=12,column=1)
     def choose_resume(self):
         path=filedialog.askopenfilename(filetypes=[('PDF résumé','*.pdf')]);
         if path:self.resume_file.set(path)
     def start(self,extra):
         if self.proc and self.proc.poll() is None:messagebox.showinfo('Search running','Stop or wait for the current search.');return
         try:
-            cats=[c for c,v in self.cats.items() if v.get()];sites=[s for s,v in self.sites.items() if v.get()]; days,results,salary,score=map(int,[self.days.get(),self.results.get(),self.salary.get(),self.score.get()]);assert cats and sites and days>0 and results>0 and salary>=0 and 0<=score<=100
+            cats=[c for c,v in self.cats.items() if v.get()];sites=[s for s,v in self.sites.items() if v.get()]; days,results,salary,score=map(int,[self.days.get(),self.results.get(),self.salary.get(),self.score.get()])
+            if not (cats and sites and days>0 and results>0 and salary>=0 and 0<=score<=100): raise ValueError('Invalid search settings')
         except Exception:messagebox.showerror('Settings','Select categories and providers and enter valid numbers.');return
         os.environ["JOBSEARCH_STATE"]=self.state.get().strip()
         if any(s not in engine.DEFAULT_SITES for s in sites) and not messagebox.askyesno('Provider permissions','Additional providers require you to verify their terms and permission for automated access. Continue only if authorized.'):
@@ -76,6 +77,6 @@ class App:
     def employers(self):
         path=engine.DATA/'job_boards.json'
         if not path.exists():path.write_text('{}')
-        subprocess.Popen(['open','-t',str(path)])
+        subprocess.Popen(['/usr/bin/open','-t',str(path)])
 if __name__=='__main__':
     root=tk.Tk();App(root);root.mainloop()
