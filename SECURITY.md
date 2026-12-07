@@ -1,0 +1,5 @@
+# Security and privacy
+
+Résumé processing is local. Search terms and provider requests are transmitted to selected providers; optional API credentials come from environment variables. Local SQLite and reports are not encrypted by the application. Keep them private and use OS access controls. The application tracker binds to loopback, uses a random session path, validates Host and POST Origin, restricts report paths and escapes listing text. Do not expose it through a proxy. CSV exports neutralize leading spreadsheet formula characters. Employer URLs must be trusted. Network providers are not sandboxed; do not configure untrusted URLs. No live vulnerability database audit or independent penetration test has been performed. Report security issues privately to the repository maintainer.
+
+The PDF dependency minimum has been raised to 6.18.0 as a precaution against the previously identified advisory. The patched environment must be installed and tested before release. CI checks both base and optional scraper dependency sets. Review scan results and licenses before publication; no automated scanner establishes legal compliance.
