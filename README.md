@@ -6,7 +6,7 @@
 [![Security and license inventory](https://github.com/kromwe/job-search-manager/actions/workflows/security.yml/badge.svg)](https://github.com/kromwe/job-search-manager/actions/workflows/security.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-**Version:** 1.0.0 — automated validation and source-only license review completed; GitHub release publication pending. Native macOS GUI and live provider testing have not been performed against this build.
+**Version:** 1.0.0 — automated validation and source-only license review completed; [official GitHub release published](https://github.com/kromwe/job-search-manager/releases/tag/v1.0.0). Native macOS GUI and live provider testing have not been performed against this build.
 
 A desktop automation platform for discovering US remote, permanent full-time IT jobs, evaluating résumé evidence and tracking applications. Built to reduce repetitive manual searches while keeping candidate data local.
 
