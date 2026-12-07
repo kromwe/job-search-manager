@@ -23,7 +23,7 @@ jobs:
       - run: pip-audit -r resolved-dependencies.txt
       - run: bandit -f json -o bandit-full.json search_jobs.py providers.py matching.py tracking.py job_search_gui.py description_format.py --exit-zero
       - run: bandit -ll -ii search_jobs.py providers.py matching.py tracking.py job_search_gui.py description_format.py
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: inventory-${{ strategy.job-index }}
